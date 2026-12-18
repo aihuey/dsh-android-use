@@ -19,6 +19,7 @@ test('real Schemastery Config and Cordis plugin registration/disposal', { skip: 
     };
     plugin.apply(ctx,defaults);
     assert.equal(registered.size,12); assert.deepEqual(plugin.inject,['tools','attachments','approval','subprocess']);
+    assert.ok([...registered.values()].every(d => d.host === 'independent'));
     const devices = registered.get('android_devices');
     for (const dispose of disposers.reverse()) await dispose();
     assert.equal(registered.size,0);

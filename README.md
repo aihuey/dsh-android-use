@@ -29,7 +29,8 @@ This is an Agent-facing Host tool plugin, not a live remote-desktop streaming pl
 
 ### Prerequisites
 
-- **Compatibility**: DSH **0.2.0-rc.2 to 0.2.1-rc.2** (peer range `>=0.2.0-rc.2 <0.3.0-0`), Cordis **4.0.4–4.0.5**, Schemastery **3.18.4–3.18.5**, Node.js `>=22.19`.
+- **Compatibility**: DSH **0.3.0-rc.4** (`engines.dsh: ^0.3.0-rc.4`; DSH peers `>=0.3.0-rc.4 <0.4.0-0`), Cordis **4.2.1**, Schemastery **3.20.1**, Node.js `^24.22.3 || >=26.13.1`. DSH 0.2 is no longer supported.
+- **Execution Host**: All tools declare `host: 'independent'`. They operate on Android through the ADB server reachable from the DSH host process, using their own device transport rather than the selected workspace execution host; selecting another workspace host does not move or hide the tools. The ADB binary and attached devices must be available on the machine running the DSH host process. If the DSH service itself runs in a container or on a remote server, install ADB and expose the devices there.
 - **ADB Binary**: Install Android SDK Platform-Tools on the DSH Host machine and either expose `adb` on `PATH` or set `adbPath` to an absolute executable path. When `adbPath` is left at the default `'adb'` and `adb` is not on `PATH`, the plugin automatically probes `ANDROID_HOME` / `ANDROID_SDK_ROOT`, standard macOS/Linux/Windows Android SDK paths, and common emulator installations (MuMu, LDPlayer, BlueStacks, Nox, MEmu).
 - **Device Debugging**: Enable Developer Options and USB Debugging on the Android device/emulator and accept the RSA authorization prompt. `android_connect` only connects to explicit loopback ports; wireless debugging pairing must be completed by the user beforehand.
 - Some OEM ROMs (such as MIUI/HyperOS) also require enabling **"USB debugging (Security settings)"** to allow simulated input.
@@ -45,7 +46,7 @@ The target device should appear as `device` (not `unauthorized` or `offline`).
 
 ### Installation
 
-1. Install `dsh-android-use-0.4.1.tgz` from the DSH Plugin Manager UI or via the `plugin_manager` tool.
+1. Install `dsh-android-use-0.5.0.tgz` from the DSH Plugin Manager UI or via the `plugin_manager` tool.
 2. Verify that bundle `dsh-android-use` and plugin entry `android-use` are enabled.
 3. Configure `adbPath`, `autoConnect`, `serial`, or `allowedSerials` in the Cordis settings panel if needed.
 4. Start a chat and ask the Agent to *"list Android devices and take a snapshot"* to verify image attachment and UI tree output.
@@ -111,6 +112,8 @@ npm run check
 pnpm pack
 ```
 
+The npm scripts use Node's in-process test isolation so they also work under the DSH file sandbox. Installed-runtime integration tests are opt-in. Set `DSH_TEST_SCHEMA_URL` to the file URL of the installed `@deepseek-ai/schemastery/lib/index.mjs` to run `host-smoke`; set `DSH_TEST_RUNTIME_ROOT` to the installed `node_modules/@deepseek-ai` directory to run `dsh-runtime`, which loads the real Cordis `Context` and `ToolsService` and verifies all 12 tools, `host: 'independent'`, and the current input/output schemas. For a packaged desktop install, run these tests with an ASAR-aware Electron-as-Node runtime; for a source install with `node_modules`, regular Node is sufficient.
+
 ---
 
 ## 中文说明
@@ -137,11 +140,11 @@ pnpm pack
 
 ### 前置条件
 
-- 兼容版本：DSH **0.2.0-rc.2 至 0.2.1-rc.2**（peer 范围 `>=0.2.0-rc.2 <0.3.0-0`）、Cordis **4.0.4–4.0.5**、Schemastery **3.18.4–3.18.5**；Node >=22.19。
+- 兼容版本：DSH **0.3.0-rc.4**（`engines.dsh: ^0.3.0-rc.4`；DSH peer 范围 `>=0.3.0-rc.4 <0.4.0-0`）、Cordis **4.2.1**、Schemastery **3.20.1**、Node.js `^24.22.3 || >=26.13.1`。不再支持 DSH 0.2。
+- **执行主机**：所有工具显式声明 `host: 'independent'`。它们通过运行 DSH Host 的进程可访问的 ADB server 操作 Android，使用自己的设备传输，不依赖所选工作区执行主机的文件或 shell；切换工作区执行主机不会把 Android 工具移走或隐藏。ADB 可执行文件及已连接设备必须位于运行 DSH Host 进程的机器。若 DSH 服务本身运行在容器或远程服务器中，请在该环境安装 ADB 并连接设备。
 - 在 DSH Host 所在机器安装 Android SDK Platform-Tools，确保 `adb` 在 Host PATH，或设置 `adbPath` 绝对路径；默认 `adb` 不可解析时会回退探测 `ANDROID_HOME` / `ANDROID_SDK_ROOT`、macOS/Linux/Windows 标准 Android SDK 路径，以及 MuMu、雷电、蓝叠、夜神、逍遥等常见模拟器位置。
 - Android 开启开发者选项及 USB 调试，连接 USB 后在设备上确认 RSA 授权。`android_connect` 仅支持本机回环地址和显式端口；无线调试配对仍需用户自行完成。
 - 部分厂商需要另行开启“USB 调试（安全设置）”才能模拟输入。
-- 若 DSH 使用远程 subprocess provider，ADB 和设备连接必须位于该 provider 的执行环境，而不是浏览器机器；截图返回仍使用 Host 附件服务。
 
 先手动验证：
 
@@ -154,16 +157,16 @@ adb devices -l
 
 ### 安装
 
-本插件无构建步骤、无安装脚本。包名为 `dsh-android-use`，版本 `0.4.1`。
+本插件无构建步骤、无安装脚本。包名为 `dsh-android-use`，版本 `0.5.0`。
 
-1. 在 DSH 插件管理页面安装 `dsh-android-use-0.4.1.tgz`，或使用 DSH 插件管理工具安装。
+1. 在 DSH 插件管理页面安装 `dsh-android-use-0.5.0.tgz`，或使用 DSH 插件管理工具安装。
 2. 确认包 `dsh-android-use` 和条目 `android-use` 已启用。
 3. 在 Cordis 配置界面按需配置 `adbPath`、`autoConnect`、`serial` 和 `allowedSerials`。Host 热更新 profile 应即时生效；startup profile 需要重启。无需另起网页服务。
 4. 在新对话中要求“列出 Android 设备并截图”，批准设备访问，确认出现图片和节点树。
 
 版本不匹配时不要跳过 peer 校验：应先核对新版 `tools` / `attachments` / `approval` / `subprocess` 合约，再更新 peer 版本并测试。本包只声明当前检查过的版本。
 
-0.4.1 的核对结论：0.2.1-rc.2 的 `@deepseek-ai/dsh-tools` 相对 0.2.0-rc.2 只在 run_code/PTC 内部实现上有差异（`register(definition)`、`defineTool`、`isConcurrencySafe`、`timeoutMs`、`output.render` 均未变），`dsh-attachment`、`dsh-user-approval`、`dsh-subprocess` 的 `lib/index.js` 逐字节相同，因此把四个 `@deepseek-ai/dsh-*` peer 放宽为 `>=0.2.0-rc.2 <0.3.0-0`（已实测 0.2.0-rc.2 与 0.2.1-rc.2 都满足，且不会误放行 0.3 预发布）。
+0.5.0 的适配结论：已针对 DSH 0.3.0-rc.4 的实际接口验证。`register(definition)`、Schemastery 配置校验、审批请求、图片附件和 managed subprocess 调用保持兼容；在工具定义中显式声明 `host: 'independent'`，避免新版本的执行主机路由把 Android 工具绑定到工作区主机。四个 `@deepseek-ai/dsh-*` peer 更新为 `>=0.3.0-rc.4 <0.4.0-0`，并添加 `engines.dsh: ^0.3.0-rc.4` 与对应的 Node 引擎约束；不再支持 0.2。
 
 ### 建议配置
 
@@ -263,12 +266,12 @@ npm run check
 pnpm pack
 ```
 
-Windows DSH 文件沙箱下，Node test runner 的默认隔离进程可能需要管道权限，可不创建子进程运行：
+`npm test` 与 `npm run check` 使用 Node 的进程内测试隔离，在 Windows DSH 文件沙箱下无需额外参数：
 
 ```sh
-node --test --test-isolation=none test/core.test.js test/host-smoke.test.js
+node --test --test-isolation=none test/core.test.js test/host-smoke.test.js test/dsh-runtime.test.js
 ```
 
-`host-smoke` 默认跳过。提供 `DSH_TEST_SCHEMA_URL` 为已安装 Schemastery 的 `lib/index.mjs` 的 file URL 后可测试真实配置验证、工具注册和清理。单元测试覆盖 XML 容错/压缩、设备别名、Unicode 剪贴板与 IME 恢复、免快照滚动、URI/包启动、安全本机连接、前台解析、审批与 subprocess 生命周期。
+依赖已安装 DSH 的集成测试默认跳过。设置 `DSH_TEST_SCHEMA_URL` 为已安装 `@deepseek-ai/schemastery/lib/index.mjs` 的 file URL 后，`host-smoke` 会测试真实配置验证、工具注册和清理；设置 `DSH_TEST_RUNTIME_ROOT` 为已安装的 `node_modules/@deepseek-ai` 目录后，`dsh-runtime` 会加载真实 Cordis `Context` 与 `ToolsService`，验证 12 个工具均已注册、`host: 'independent'` 以及当前输入/输出 schema。测试桌面打包版时请使用能读取 `app.asar` 的 Electron-as-Node 运行时；源码安装且存在 `node_modules` 时普通 Node 即可。单元测试覆盖 XML 容错/压缩、设备别名、Unicode 剪贴板与 IME 恢复、免快照滚动、URI/包启动、安全本机连接、前台解析、审批与 subprocess 生命周期。
 
 自动化测试在本工作区通过。UIAutomator parser 对单个坏属性采取尽可能恢复，而结构损坏、未闭合 XML 仍报告 `treeError`；节点默认过滤空壳/零面积项，并在截断时优先保留可交互项。连接重启后可使用 `android_connect` 手动连回环端口，或通过 `autoConnect` 配置本机回环端点；工具不自动扫描未知端口或进行无线配对。
