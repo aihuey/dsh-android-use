@@ -4,10 +4,10 @@ import path from 'node:path';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-// Opt-in integration test against an installed DSH 0.3 tool registry. The
+// Opt-in integration test against an installed DSH tool registry. The
 // packaged desktop app keeps these modules inside app.asar, so run this file
 // with an ASAR-aware Node runtime when pointing at the desktop installation.
-test('registers 12 independent tools with the real DSH 0.3 ToolsService', { skip: !process.env.DSH_TEST_RUNTIME_ROOT }, async () => {
+test('registers 12 independent tools with the installed DSH ToolsService', { skip: !process.env.DSH_TEST_RUNTIME_ROOT }, async () => {
   const root = path.resolve(process.env.DSH_TEST_RUNTIME_ROOT);
   const moduleUrl = relative => pathToFileURL(path.join(root, relative)).href;
   const hooks = registerHooks({

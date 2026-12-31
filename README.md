@@ -29,7 +29,7 @@ This is an Agent-facing Host tool plugin, not a live remote-desktop streaming pl
 
 ### Prerequisites
 
-- **Compatibility**: DSH **0.3.0-rc.4** (`engines.dsh: ^0.3.0-rc.4`; DSH peers `>=0.3.0-rc.4 <0.4.0-0`), Cordis **4.2.1**, Schemastery **3.20.1**, Node.js `^24.22.3 || >=26.13.1`. DSH 0.2 is no longer supported.
+- **Compatibility**: DSH `^0.3.0-rc.4 || ^0.4.0-rc.2`, Cordis `~4.2.1 || ~4.3.0`, Schemastery `~3.20.1 || ~3.21.0`, Node.js `^24.22.3 || >=26.13.1`. The DSH 0.4.0-rc.2 desktop tool registry was tested without changing device behavior. DSH 0.2 is not supported.
 - **Execution Host**: All tools declare `host: 'independent'`. They operate on Android through the ADB server reachable from the DSH host process, using their own device transport rather than the selected workspace execution host; selecting another workspace host does not move or hide the tools. The ADB binary and attached devices must be available on the machine running the DSH host process. If the DSH service itself runs in a container or on a remote server, install ADB and expose the devices there.
 - **ADB Binary**: Install Android SDK Platform-Tools on the DSH Host machine and either expose `adb` on `PATH` or set `adbPath` to an absolute executable path. When `adbPath` is left at the default `'adb'` and `adb` is not on `PATH`, the plugin automatically probes `ANDROID_HOME` / `ANDROID_SDK_ROOT`, standard macOS/Linux/Windows Android SDK paths, and common emulator installations (MuMu, LDPlayer, BlueStacks, Nox, MEmu).
 - **Device Debugging**: Enable Developer Options and USB Debugging on the Android device/emulator and accept the RSA authorization prompt. `android_connect` only connects to explicit loopback ports; wireless debugging pairing must be completed by the user beforehand.
@@ -46,7 +46,7 @@ The target device should appear as `device` (not `unauthorized` or `offline`).
 
 ### Installation
 
-1. Install `dsh-android-use-0.5.0.tgz` from the DSH Plugin Manager UI or via the `plugin_manager` tool.
+1. Install `dsh-android-use-0.6.0.tgz` from the DSH Plugin Manager UI or via the `plugin_manager` tool.
 2. Verify that bundle `dsh-android-use` and plugin entry `android-use` are enabled.
 3. Configure `adbPath`, `autoConnect`, `serial`, or `allowedSerials` in the Cordis settings panel if needed.
 4. Start a chat and ask the Agent to *"list Android devices and take a snapshot"* to verify image attachment and UI tree output.
@@ -140,7 +140,7 @@ The npm scripts use Node's in-process test isolation so they also work under the
 
 ### 前置条件
 
-- 兼容版本：DSH **0.3.0-rc.4**（`engines.dsh: ^0.3.0-rc.4`；DSH peer 范围 `>=0.3.0-rc.4 <0.4.0-0`）、Cordis **4.2.1**、Schemastery **3.20.1**、Node.js `^24.22.3 || >=26.13.1`。不再支持 DSH 0.2。
+- 兼容版本：DSH `^0.3.0-rc.4 || ^0.4.0-rc.2`、Cordis `~4.2.1 || ~4.3.0`、Schemastery `~3.20.1 || ~3.21.0`、Node.js `^24.22.3 || >=26.13.1`。不支持 DSH 0.2。
 - **执行主机**：所有工具显式声明 `host: 'independent'`。它们通过运行 DSH Host 的进程可访问的 ADB server 操作 Android，使用自己的设备传输，不依赖所选工作区执行主机的文件或 shell；切换工作区执行主机不会把 Android 工具移走或隐藏。ADB 可执行文件及已连接设备必须位于运行 DSH Host 进程的机器。若 DSH 服务本身运行在容器或远程服务器中，请在该环境安装 ADB 并连接设备。
 - 在 DSH Host 所在机器安装 Android SDK Platform-Tools，确保 `adb` 在 Host PATH，或设置 `adbPath` 绝对路径；默认 `adb` 不可解析时会回退探测 `ANDROID_HOME` / `ANDROID_SDK_ROOT`、macOS/Linux/Windows 标准 Android SDK 路径，以及 MuMu、雷电、蓝叠、夜神、逍遥等常见模拟器位置。
 - Android 开启开发者选项及 USB 调试，连接 USB 后在设备上确认 RSA 授权。`android_connect` 仅支持本机回环地址和显式端口；无线调试配对仍需用户自行完成。
@@ -157,16 +157,16 @@ adb devices -l
 
 ### 安装
 
-本插件无构建步骤、无安装脚本。包名为 `dsh-android-use`，版本 `0.5.0`。
+本插件无构建步骤、无安装脚本。包名为 `dsh-android-use`，版本 `0.6.0`。
 
-1. 在 DSH 插件管理页面安装 `dsh-android-use-0.5.0.tgz`，或使用 DSH 插件管理工具安装。
+1. 在 DSH 插件管理页面安装 `dsh-android-use-0.6.0.tgz`，或使用 DSH 插件管理工具安装。
 2. 确认包 `dsh-android-use` 和条目 `android-use` 已启用。
 3. 在 Cordis 配置界面按需配置 `adbPath`、`autoConnect`、`serial` 和 `allowedSerials`。Host 热更新 profile 应即时生效；startup profile 需要重启。无需另起网页服务。
 4. 在新对话中要求“列出 Android 设备并截图”，批准设备访问，确认出现图片和节点树。
 
 版本不匹配时不要跳过 peer 校验：应先核对新版 `tools` / `attachments` / `approval` / `subprocess` 合约，再更新 peer 版本并测试。本包只声明当前检查过的版本。
 
-0.5.0 的适配结论：已针对 DSH 0.3.0-rc.4 的实际接口验证。`register(definition)`、Schemastery 配置校验、审批请求、图片附件和 managed subprocess 调用保持兼容；在工具定义中显式声明 `host: 'independent'`，避免新版本的执行主机路由把 Android 工具绑定到工作区主机。四个 `@deepseek-ai/dsh-*` peer 更新为 `>=0.3.0-rc.4 <0.4.0-0`，并添加 `engines.dsh: ^0.3.0-rc.4` 与对应的 Node 引擎约束；不再支持 0.2。
+0.6.0 在保留 DSH 0.3 支持的同时加入 DSH 0.4.0-rc.2 支持。已使用新版桌面运行时验证全部 12 个工具的注册与 schema；不改变设备操作行为。
 
 ### 建议配置
 
